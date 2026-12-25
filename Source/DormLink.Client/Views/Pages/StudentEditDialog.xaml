@@ -1,0 +1,50 @@
+<Window x:Class="DormLink.Client.Views.Pages.StudentEditDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="520" Height="620" MinWidth="460" MinHeight="420" WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResize" Background="{StaticResource BackgroundBrush}">
+    <Window.Resources><BooleanToVisibilityConverter x:Key="Visible" /></Window.Resources>
+    <Grid Margin="25">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}" Margin="0,0,0,16" />
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Fields}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="0,0,8,16">
+                            <TextBlock Text="{Binding Label}" FontWeight="SemiBold" Margin="0,0,0,7" TextWrapping="Wrap" />
+                            <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" Height="{Binding TextBoxHeight}" MinHeight="40" TextWrapping="Wrap" AcceptsReturn="True"
+                                     VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"
+                                     Visibility="{Binding IsText, Converter={StaticResource Visible}}" />
+                            <PasswordBox PasswordChanged="PasswordField_OnPasswordChanged" MinHeight="40"
+                                         Visibility="{Binding IsPassword, Converter={StaticResource Visible}}" />
+                            <ComboBox ItemsSource="{Binding Options}" DisplayMemberPath="Label" SelectedValuePath="Key"
+                                      SelectedValue="{Binding SelectedOptionKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                      MinHeight="40" Visibility="{Binding IsChoice, Converter={StaticResource Visible}}" />
+                            <ItemsControl ItemsSource="{Binding Options}" Visibility="{Binding IsMultiChoice, Converter={StaticResource Visible}}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate><CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected}" Margin="0,4" /></DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <DatePicker SelectedDate="{Binding DateValue}" MinHeight="40"
+                                        Visibility="{Binding IsDate, Converter={StaticResource Visible}}" />
+                            <StackPanel Visibility="{Binding IsImage, Converter={StaticResource Visible}}">
+                                <TextBox Text="{Binding Value}" IsReadOnly="True" />
+                                <Button Content="选择本地图片" Click="ChooseImage_Click" Style="{StaticResource SecondaryButton}" Margin="0,7,0,0" />
+                            </StackPanel>
+                            <CheckBox Content="是" IsChecked="{Binding IsChecked}" Visibility="{Binding IsBoolean, Converter={StaticResource Visible}}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+        <StackPanel Grid.Row="2">
+            <TextBlock Text="{Binding Preview}" Foreground="{StaticResource PrimaryBrush}" TextWrapping="Wrap" Margin="0,8" />
+            <TextBlock Text="{Binding Error}" Foreground="#BE3F4C" TextWrapping="Wrap" Margin="0,2,0,9" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="取消" Click="Cancel_Click" Style="{StaticResource SecondaryButton}" Margin="0,0,9,0" />
+                <Button Content="确定" Click="Save_Click" Style="{StaticResource PrimaryButton}" />
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</Window>

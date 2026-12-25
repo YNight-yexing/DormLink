@@ -1,0 +1,142 @@
+<UserControl x:Class="DormLink.Client.Views.Pages.StudentPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources><BooleanToVisibilityConverter x:Key="Visible" /></UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="0,0,8,24">
+            <Grid Margin="0,0,0,20">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <StackPanel>
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}" />
+                    <TextBlock Text="{Binding Description}" Margin="0,7,0,0" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+                <WrapPanel Grid.Row="1" Margin="0,12,0,0">
+                    <Button Content="刷新" Click="Refresh_Click" Style="{StaticResource SecondaryButton}" Margin="0,0,9,6" />
+                    <Button Content="全部已读" Click="MarkAll_Click" Style="{StaticResource SecondaryButton}" Margin="0,0,9,6"
+                            Visibility="{Binding ShowMarkAll, Converter={StaticResource Visible}}" />
+                    <Button Content="删除安排" Click="ClearRotations_Click" Style="{StaticResource DangerButton}" Margin="0,0,9,6"
+                            Visibility="{Binding CanClearRotations, Converter={StaticResource Visible}}" />
+                    <Button Content="{Binding CreateLabel}" Click="Create_Click" Style="{StaticResource PrimaryButton}"
+                            Visibility="{Binding CanCreate, Converter={StaticResource Visible}}" />
+                </WrapPanel>
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Stats}" Visibility="{Binding HasStats, Converter={StaticResource Visible}}" Margin="0,0,0,18">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource SurfaceCard}" Padding="18" Width="180" MinHeight="86" Margin="0,0,12,12">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Label}" Foreground="{StaticResource MutedBrush}" FontSize="12" />
+                                <TextBlock Text="{Binding Value}" FontSize="18" FontWeight="SemiBold" Margin="0,9,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Border Style="{StaticResource SurfaceCard}" Padding="12" Margin="0,0,0,14"
+                    MaxWidth="680" HorizontalAlignment="Left"
+                    Visibility="{Binding ShowCalendar, Converter={StaticResource Visible}}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,7">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="轮值完成日历" FontSize="16" FontWeight="SemiBold" />
+                            <TextBlock Text="淡绿：已完成　淡红：未完成　白色：无安排" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="上月" Click="PreviousMonth_Click" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" />
+                            <TextBlock Text="{Binding CalendarMonthLabel}" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,8,0" />
+                            <Button Content="下月" Click="NextMonth_Click" Style="{StaticResource SecondaryButton}" />
+                        </StackPanel>
+                    </Grid>
+                    <UniformGrid Columns="7" Margin="0,0,0,2" TextBlock.FontSize="11">
+                        <TextBlock Text="周一" HorizontalAlignment="Center"/><TextBlock Text="周二" HorizontalAlignment="Center"/>
+                        <TextBlock Text="周三" HorizontalAlignment="Center"/><TextBlock Text="周四" HorizontalAlignment="Center"/>
+                        <TextBlock Text="周五" HorizontalAlignment="Center"/><TextBlock Text="周六" HorizontalAlignment="Center"/>
+                        <TextBlock Text="周日" HorizontalAlignment="Center"/>
+                    </UniformGrid>
+                    <ItemsControl ItemsSource="{Binding CalendarDays}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="7" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{Binding Background}" BorderBrush="{Binding Border}" BorderThickness="1"
+                                        CornerRadius="6" MinHeight="44" Padding="4" Margin="1">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Day}" FontWeight="SemiBold" FontSize="12" />
+                                        <TextBlock Text="{Binding MemberName}" FontSize="10" Foreground="{StaticResource MutedBrush}"
+                                                   Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource SurfaceCard}" Padding="14" Margin="0,0,0,15"
+                    Visibility="{Binding ShowSettings, Converter={StaticResource Visible}}">
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="退出登录" Click="Back_Click" Style="{StaticResource SecondaryButton}" Margin="0,0,10,0" />
+                    <Button Content="修改密码" Click="ChangePassword_Click" Style="{StaticResource PrimaryButton}"
+                            Visibility="{Binding ShowChangePassword, Converter={StaticResource Visible}}" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource SurfaceCard}" Padding="14" Margin="0,0,0,15"
+                    Visibility="{Binding ShowFilterPanel, Converter={StaticResource Visible}}">
+                <WrapPanel>
+                    <TextBox Width="230" Margin="0,0,12,0" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             Visibility="{Binding ShowSearch, Converter={StaticResource Visible}}" ToolTip="搜索关键词" />
+                    <ComboBox Width="150" MinHeight="40" ItemsSource="{Binding Filters}" SelectedItem="{Binding SelectedFilter}"
+                              Visibility="{Binding ShowFilter, Converter={StaticResource Visible}}" Margin="0,0,12,0" />
+                    <DatePicker Width="150" SelectedDate="{Binding SelectedDate}" Visibility="{Binding ShowDate, Converter={StaticResource Visible}}"
+                                ToolTip="按支出日期筛选；清空可显示全部" />
+                </WrapPanel>
+            </Border>
+            <TextBlock Text="正在加载…" Foreground="{StaticResource MutedBrush}" FontSize="16" Margin="8,20"
+                       Visibility="{Binding IsLoading, Converter={StaticResource Visible}}" />
+            <TextBlock Text="{Binding Error}" Foreground="#BE3F4C" Margin="8,16"
+                       Visibility="{Binding HasError, Converter={StaticResource Visible}}" />
+            <TextBlock Text="暂无内容，请尝试清除筛选条件或新增记录。" Foreground="{StaticResource MutedBrush}" FontSize="15" Margin="8,22"
+                       Visibility="{Binding IsEmpty, Converter={StaticResource Visible}}" />
+            <TextBlock Text="无" Foreground="{StaticResource MutedBrush}" FontSize="16" TextAlignment="Center"
+                       HorizontalAlignment="Stretch" Margin="0,24,0,16"
+                       Visibility="{Binding IsRotationEmpty, Converter={StaticResource Visible}}" />
+            <TextBlock Text="{Binding Feedback}" Foreground="{StaticResource PrimaryBrush}" Margin="8,0,0,10" TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{Binding Rows}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource SurfaceCard}" Padding="18" Margin="0,0,0,11">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <StackPanel Margin="0,0,18,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="22" Height="22" Fill="{Binding AvatarColor}" Margin="0,0,8,0"
+                                                 Visibility="{Binding HasAvatar, Converter={StaticResource Visible}}" />
+                                        <TextBlock Text="{Binding Title}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding Subtitle}" Foreground="{StaticResource MutedBrush}" Margin="0,7,0,0" TextWrapping="Wrap" MaxHeight="46" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                        <Border Background="{Binding StatusBackground}" CornerRadius="6" Padding="7,3" Margin="0,0,10,0">
+                                            <TextBlock Text="{Binding Status}" FontSize="12" />
+                                        </Border>
+                                        <Border Background="#FCE8EC" CornerRadius="6" Padding="7,3" Margin="0,0,10,0"
+                                                Visibility="{Binding IsUnread, Converter={StaticResource Visible}}">
+                                            <TextBlock Text="未读" Foreground="#C5223C" FontSize="12" FontWeight="SemiBold" />
+                                        </Border>
+                                        <TextBlock Text="{Binding Time}" Foreground="{StaticResource MutedBrush}" FontSize="12" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" MinWidth="82">
+                                    <Button Content="{Binding ViewLabel}" Click="View_Click" Style="{StaticResource SecondaryButton}" Margin="0,0,0,6" />
+                                    <Button Content="{Binding ActionLabel}" Click="Action_Click" Style="{StaticResource PrimaryButton}" Margin="0,0,0,6"
+                                            Visibility="{Binding HasListAction, Converter={StaticResource Visible}}" />
+                                    <Button Content="删除" Click="Delete_Click" Style="{StaticResource DangerButton}"
+                                            Visibility="{Binding CanDelete, Converter={StaticResource Visible}}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

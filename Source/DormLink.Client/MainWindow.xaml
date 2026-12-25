@@ -1,0 +1,91 @@
+<Window x:Class="DormLink.Client.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="宿联 DormLink" Icon="/Assets/DormLink.ico" Width="1180" Height="760" MinWidth="900" MinHeight="620" WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </Window.Resources>
+    <Grid>
+        <Grid Visibility="{Binding IsLogin, Converter={StaticResource BoolToVisibility}}">
+            <Border Width="480" MaxWidth="480" Padding="42" Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="20" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Image Source="/Assets/DormLink.png" Width="48" Height="48" Margin="0,0,12,0" />
+                        <TextBlock Text="宿联 DormLink" FontSize="27" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Text="账号登录" FontSize="20" FontWeight="SemiBold" Margin="0,24,0,6" />
+                    <TextBlock Text="学生使用学号，宿管使用宿管账号；登录后自动进入对应页面。" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,14" />
+                    <TextBlock Text="账号" Margin="0,0,0,7" />
+                    <TextBox Text="{Binding Account, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Text="密码" Margin="0,16,0,7" />
+                    <PasswordBox x:Name="PasswordInput" PasswordChanged="PasswordBox_OnPasswordChanged" />
+                    <TextBlock Text="{Binding StatusMessage}" Foreground="#BE3F4C" TextWrapping="Wrap" Margin="0,14,0,0" MinHeight="36" />
+                    <Button Content="登录" IsDefault="True" Command="{Binding LoginCommand}" Style="{StaticResource PrimaryButton}" Margin="0,12,0,0" />
+                </StackPanel>
+            </Border>
+        </Grid>
+        <Grid Background="{StaticResource BackgroundBrush}" Visibility="{Binding IsShell, Converter={StaticResource BoolToVisibility}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="218" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0">
+                <DockPanel Margin="14,22,14,18">
+                    <StackPanel DockPanel.Dock="Top" Margin="10,0,10,25" Orientation="Horizontal">
+                        <Image Source="/Assets/DormLink.png" Width="44" Height="44" Margin="0,0,10,0" />
+                        <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="宿联" FontSize="27" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" />
+                        <TextBlock Text="DORMLINK" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+                    <TextBlock DockPanel.Dock="Bottom" Text="{Binding DataModeLabel}" Margin="10,16,0,0" Foreground="{StaticResource MutedBrush}" FontSize="12" />
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding NavigationItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource NavigationButton}"
+                                            Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}" Margin="0,2">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                                            <Border Grid.Column="1" Background="#D92D42" CornerRadius="11" MinWidth="22" Height="22"
+                                                    Padding="5,0" Visibility="{Binding HasUnread, Converter={StaticResource BoolToVisibility}}">
+                                                <TextBlock Text="{Binding UnreadCount}" Foreground="White" FontSize="11" FontWeight="Bold"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="64" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="26,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="宿联 DormLink" FontWeight="SemiBold" />
+                            <TextBlock Text="  /  " Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="{Binding RoleName}" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="  /  " Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="{Binding CurrentPageName}" Foreground="{StaticResource MutedBrush}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="退出登录" Command="{Binding LogoutCommand}" Style="{StaticResource SecondaryButton}" VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+                <ContentControl Grid.Row="1" Content="{Binding CurrentPage}" Margin="26" />
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

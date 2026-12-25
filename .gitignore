@@ -1,0 +1,23 @@
+# Build output and local developer state
+**/bin/
+**/obj/
+**/.vs/
+**/.gradle/
+**/.gradle-local/
+**/.idea/
+**/build/
+*.user
+*.suo
+
+# Local runtime data, generated credentials and logs — never commit these
+**/data/*.db
+**/data/*.db-shm
+**/data/*.db-wal
+**/data/*.log
+**/data/initial-credentials.txt
+**/Data/*.db
+**/Data/*.db-shm
+**/Data/*.db-wal
+**/Data/*.log
+**/Data/initial-credentials.txt
+**/Data/demo-accounts.json

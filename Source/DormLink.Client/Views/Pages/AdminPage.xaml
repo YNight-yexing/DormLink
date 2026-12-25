@@ -1,0 +1,120 @@
+<UserControl x:Class="DormLink.Client.Views.Pages.AdminPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources><BooleanToVisibilityConverter x:Key="Visible" /></UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="0,0,8,24">
+            <Grid Margin="0,0,0,20">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <StackPanel>
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}"/>
+                    <TextBlock Text="{Binding Description}" Margin="0,7,0,0" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
+                </StackPanel>
+                <WrapPanel Grid.Row="1" Margin="0,12,0,0">
+                    <Button Content="刷新" Click="Refresh_Click" Style="{StaticResource SecondaryButton}" Margin="0,0,8,6"/>
+                    <Button Content="返回列表" Click="Back_Click" Style="{StaticResource SecondaryButton}" Margin="0,0,8,6"
+                            Visibility="{Binding CanBack, Converter={StaticResource Visible}}"/>
+                    <Button Content="修改宿舍" Click="EditDorm_Click" Style="{StaticResource SecondaryButton}" Margin="0,0,8,6"
+                            Visibility="{Binding CanEditDorm, Converter={StaticResource Visible}}"/>
+                    <Button Content="重置演示数据" Click="Reset_Click" Style="{StaticResource SecondaryButton}" Margin="0,0,8,6"
+                            Visibility="{Binding CanReset, Converter={StaticResource Visible}}"/>
+                    <Button Content="导出学生账号信息" Click="ExportAccounts_Click" Style="{StaticResource SecondaryButton}" Margin="0,0,8,6"
+                            Visibility="{Binding CanExportAccounts, Converter={StaticResource Visible}}"/>
+                    <Button Content="下载批量模板" Click="Template_Click" Style="{StaticResource SecondaryButton}" Margin="0,0,8,6"
+                            Visibility="{Binding CanBulkCreate, Converter={StaticResource Visible}}"/>
+                    <Button Content="批量添加宿舍" Click="BulkCreate_Click" Style="{StaticResource SecondaryButton}" Margin="0,0,8,6"
+                            Visibility="{Binding CanBulkCreate, Converter={StaticResource Visible}}"/>
+                    <Button Content="删除选中宿舍" Click="DeleteSelected_Click" Style="{StaticResource DangerButton}" Margin="0,0,8,6"
+                            Visibility="{Binding ShowDormSelection, Converter={StaticResource Visible}}"/>
+                    <Button Content="{Binding CreateLabel}" Click="Create_Click" Style="{StaticResource PrimaryButton}"
+                            Visibility="{Binding CanCreate, Converter={StaticResource Visible}}"/>
+                </WrapPanel>
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Stats}" Visibility="{Binding HasStats, Converter={StaticResource Visible}}" Margin="0,0,0,16">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Click="Stat_Click" Background="{StaticResource SurfaceBrush}" BorderThickness="0"
+                                Padding="18" Width="180" MinHeight="88" Margin="0,0,12,12" Cursor="Hand">
+                            <StackPanel HorizontalAlignment="Left">
+                                <TextBlock Text="{Binding Label}" Foreground="{StaticResource MutedBrush}" FontSize="12"/>
+                                <TextBlock Text="{Binding Value}" FontSize="18" FontWeight="SemiBold" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Border Style="{StaticResource SurfaceCard}" Padding="14" Margin="0,0,0,15"
+                    Visibility="{Binding ShowQueryPanel, Converter={StaticResource Visible}}">
+                <WrapPanel>
+                    <TextBox Width="230" Margin="0,0,12,0" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             Visibility="{Binding HasSearch, Converter={StaticResource Visible}}" ToolTip="搜索姓名、学号、宿舍号或标题"/>
+                    <ComboBox Width="160" MinHeight="40" Margin="0,0,12,0" ItemsSource="{Binding Filters}"
+                              SelectedItem="{Binding SelectedFilter}" Visibility="{Binding HasFilter, Converter={StaticResource Visible}}"/>
+                    <ComboBox Width="160" MinHeight="40" ItemsSource="{Binding SortOptions}"
+                              SelectedItem="{Binding SelectedSort}" Visibility="{Binding HasSort, Converter={StaticResource Visible}}"/>
+                </WrapPanel>
+            </Border>
+            <TextBlock Text="正在加载…" Foreground="{StaticResource MutedBrush}" FontSize="16" Margin="8,20"
+                       Visibility="{Binding IsLoading, Converter={StaticResource Visible}}"/>
+            <TextBlock Text="{Binding Error}" Foreground="#BE3F4C" Margin="8,16" TextWrapping="Wrap"
+                       Visibility="{Binding HasError, Converter={StaticResource Visible}}"/>
+            <TextBlock Text="暂无内容，请尝试调整筛选条件。" Foreground="{StaticResource MutedBrush}" FontSize="15" Margin="8,22"
+                       Visibility="{Binding IsEmpty, Converter={StaticResource Visible}}"/>
+            <TextBlock Text="{Binding Feedback}" Foreground="{StaticResource PrimaryBrush}" Margin="8,0,0,10" TextWrapping="Wrap"/>
+            <CheckBox Content="全选宿舍" Checked="SelectAll_Checked" Unchecked="SelectAll_Unchecked" Margin="8,0,0,12"
+                      Visibility="{Binding ShowDormSelection, Converter={StaticResource Visible}}"/>
+            <StackPanel Visibility="{Binding ShowImportHistory, Converter={StaticResource Visible}}" Margin="0,0,0,18">
+                <TextBlock Text="批量导入记录" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,9"/>
+                <ItemsControl ItemsSource="{Binding ImportHistory}">
+                    <ItemsControl.ItemTemplate><DataTemplate>
+                        <Border Style="{StaticResource SurfaceCard}" Padding="14" Margin="0,0,0,8">
+                            <DockPanel LastChildFill="True">
+                                <Button Content="撤回" Click="RevokeImport_Click" Style="{StaticResource DangerButton}" DockPanel.Dock="Right"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Rooms}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                                        <TextBlock Text="导入者："/><TextBlock Text="{Binding ImportedBy}"/>
+                                        <TextBlock Text="　宿舍："/><TextBlock Text="{Binding DormCount}"/>
+                                        <TextBlock Text="　学生："/><TextBlock Text="{Binding StudentCount}"/>
+                                        <TextBlock Text="　时间："/><TextBlock Text="{Binding ImportedAt, StringFormat={}{0:yyyy-MM-dd HH:mm}}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding Rows}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource SurfaceCard}" Padding="18" Margin="0,0,0,11">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected, Mode=TwoWay}" Margin="0,0,12,0" VerticalAlignment="Center"
+                                          Visibility="{Binding DataContext.ShowDormSelection, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Visible}}"/>
+                                <StackPanel Grid.Column="1" Margin="0,0,18,0">
+                                    <TextBlock Text="{Binding Title}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding Subtitle}" Foreground="{StaticResource MutedBrush}" Margin="0,7,0,0" TextWrapping="Wrap" MaxHeight="48"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                        <Border Background="{Binding StatusBackground}" CornerRadius="6" Padding="7,3" Margin="0,0,10,0">
+                                            <TextBlock Text="{Binding Status}" FontSize="12"/>
+                                        </Border>
+                                        <TextBlock Text="{Binding Time}" Foreground="{StaticResource MutedBrush}" FontSize="12" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" VerticalAlignment="Center" MinWidth="82">
+                                    <Button Content="查看详情" Click="View_Click" Style="{StaticResource SecondaryButton}" Margin="0,0,0,6"/>
+                                    <Button Content="{Binding ActionLabel}" Click="Action_Click" Style="{StaticResource PrimaryButton}" Margin="0,0,0,6"
+                                            Visibility="{Binding HasAction, Converter={StaticResource Visible}}"/>
+                                    <Button Content="删除" Click="Delete_Click" Style="{StaticResource DangerButton}"
+                                            Visibility="{Binding CanDelete, Converter={StaticResource Visible}}"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

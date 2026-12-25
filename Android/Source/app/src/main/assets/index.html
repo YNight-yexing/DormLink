@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data: 'self';">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="drawer.css">
+    <title>宿联 DormLink</title>
+</head>
+<body>
+    <header>
+        <button id="menu" class="menu-icon" aria-label="打开导航菜单" aria-controls="drawer" aria-expanded="false" hidden><span class="menu-lines" aria-hidden="true"></span><span id="menuUnread" class="nav-badge" hidden aria-hidden="true"></span></button>
+        <img src="logo.png" alt="">
+        <strong>宿联 DormLink</strong>
+        <button id="logout" hidden>退出</button>
+    </header>
+    <button id="drawerBackdrop" aria-label="关闭导航菜单" tabindex="-1"></button>
+    <aside id="drawer" aria-label="导航菜单" aria-hidden="true">
+        <div class="drawer-heading">
+            <img src="logo.png" alt="">
+            <div><strong>宿联 DormLink</strong><p id="drawerRole" class="muted"></p></div>
+            <button id="closeDrawer" aria-label="关闭导航菜单">×</button>
+        </div>
+        <nav id="nav" aria-label="功能列表"></nav>
+    </aside>
+    <main id="main"></main>
+    <dialog id="modal"></dialog>
+    <p id="notice" role="status"></p>
+    <script src="app.js"></script>
+    <script src="student.js"></script>
+    <script src="shared.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DormLink 接口调试</title>
+<style>body{font:15px Segoe UI,"Microsoft YaHei UI",sans-serif;margin:0;background:#f5f7fc;color:#1b2740}main{max-width:1100px;margin:30px auto;padding:0 20px}h1{color:#4d57d2}section{background:white;padding:20px;margin:16px 0;border-radius:12px;box-shadow:0 2px 12px #17255410}label{display:block;margin:12px 0 6px}input,select,textarea{box-sizing:border-box;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}textarea{height:150px}button{background:#505bd6;color:white;border:0;border-radius:8px;padding:11px 18px;cursor:pointer;margin-top:12px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#111827;color:#d1fae5;padding:16px;border-radius:8px;min-height:120px}small{color:#64748b}a{color:#4d57d2}</style></head>
+<body><main><h1>宿联 DormLink · 接口调试</h1><p>仅在 Development 环境开放。先从演示用户列表复制 ID；业务接口会自动携带 <code>X-DormLink-UserId</code>。</p>
+<section><button id="loadUsers">查询演示用户</button> <a href="/openapi/v1.json" target="_blank">查看 OpenAPI JSON</a><pre id="users">点击按钮获取演示身份。</pre></section>
+<section><label for="userId">演示用户 ID</label><input id="userId" placeholder="从上方复制学生或宿管 ID">
+<label for="operation">接口</label><select id="operation"></select>
+<label for="path">请求路径（可将 {id} 替换为实际 GUID）</label><input id="path">
+<label for="body">JSON 请求体（GET/DELETE 可留空）</label><textarea id="body" placeholder='{"title":"通知","body":"内容","dormIds":["宿舍GUID"]}'></textarea>
+<button id="send">发送请求</button><small>重置接口会删除并重建整个演示数据库，请谨慎使用。</small><pre id="result">等待请求。</pre></section></main>
+<script>
+const $=id=>document.getElementById(id);
+async function show(url,target,options){try{const r=await fetch(url,options);const raw=await r.text();let value;try{value=JSON.stringify(JSON.parse(raw),null,2)}catch{value=raw};$(target).textContent=`HTTP ${r.status} ${r.statusText}\n${value}`}catch(e){$(target).textContent=String(e)}}
+$('loadUsers').onclick=()=>show('/api/demo/users','users');
+$('send').onclick=()=>{const op=$('operation').selectedOptions[0];const method=op?.dataset.method||'GET';const headers={'X-DormLink-UserId':$('userId').value.trim()};const options={method,headers};if($('body').value.trim()&&method!=='GET'){headers['Content-Type']='application/json';options.body=$('body').value}show($('path').value.trim(),'result',options)};
+fetch('/openapi/v1.json').then(r=>r.json()).then(doc=>{const entries=[];for(const [path,methods] of Object.entries(doc.paths||{}))for(const method of Object.keys(methods))if(['get','post','put','delete'].includes(method))entries.push([method.toUpperCase(),path]);entries.sort((a,b)=>a[1].localeCompare(b[1])||a[0].localeCompare(b[0]));for(const [method,path] of entries){const option=document.createElement('option');option.textContent=`${method} ${path}`;option.value=path;option.dataset.method=method;$('operation').append(option)}$('operation').onchange=()=>{$('path').value=$('operation').value};$('operation').onchange()}).catch(e=>{$('result').textContent='读取 OpenAPI 失败：'+e});
+</script></body></html>
